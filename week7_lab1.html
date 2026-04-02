@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Fitt's Law Experiment</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      padding: 50px;
+    }
+    h1 {
+      font-size: 36px;
+      color: #007bff;
+    }
+    #stimulus {
+      font-size: 80px;
+      margin: 50px;
+      color: #007bff;
+    }
+    #status {
+      font-size: 20px;
+      margin-top: 20px;
+      min-height: 30px;
+    }
+    #startBtn {
+      padding: 10px 20px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>Human motor performance under different interface conditions</h1>
+  <p>Press <strong>A</strong> (left) or <strong>L</strong> (right) according to the letter displayed.</p>
+  <button id="startBtn">Start Experiment</button>
+  <div id="stimulus"></div>
+  <div id="status"></div>
+
+  <script>
+    const stimulusDiv = document.getElementById("stimulus");
+    const statusDiv = document.getElementById("status");
+    const startBtn = document.getElementById("startBtn");
+
+    let startTime;
+    let reactionTimes = [];
+    let trials = 0;
+    const maxTrials = 10; // number of trials
+    let currentLetter = "";
+
+    function showStimulus() {
+      const letters = ["A", "L"];
+      const letter = letters[Math.floor(Math.random() * letters.length)];
+      stimulusDiv.textContent = letter;
+      startTime = new Date().getTime();
+      return letter;
+    }
+
+    function nextTrial() {
+      if (trials < maxTrials) {
+        currentLetter = showStimulus();
+      } else {
+        // Experiment finished
+        const sum = reactionTimes.reduce((a,b) => a+b, 0);
+        const avg = (sum / reactionTimes.length).toFixed(2);
+        stimulusDiv.textContent = "";
+        statusDiv.innerHTML = `✅ Experiment finished! <br>Average Reaction Time: ${avg} ms`;
+        startBtn.disabled = false;
+      }
+    }
+
+    startBtn.addEventListener("click", () => {
+      trials = 0;
+      reactionTimes = [];
+      statusDiv.textContent = "";
+      startBtn.disabled = true;
+      nextTrial();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!currentLetter) return;
+
+      const keyPressed = e.key.toUpperCase();
+      if ((currentLetter === "A" && keyPressed === "A") ||
+          (currentLetter === "L" && keyPressed === "L")) {
+        // Correct key
+        const reactionTime = new Date().getTime() - startTime;
+        reactionTimes.push(reactionTime);
+        statusDiv.textContent = `Trial ${trials+1}: ✅ Correct! Reaction Time = ${reactionTime} ms`;
+        trials++;
+        currentLetter = "";
+        setTimeout(nextTrial, 500); // short delay
+      } else if (keyPressed === "A" || keyPressed === "L") {
+        // Wrong key
+        statusDiv.textContent = `Trial ${trials+1}: ❌ Wrong key, try again!`;
+      }
+    });
+  </script>
+</body>
+</html>
